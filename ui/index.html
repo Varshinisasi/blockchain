@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Academic Certificate Verification System</title>
+  <style>
+    :root {
+      --bg: #eef4f9;
+      --sidebar: #0f1f33;
+      --sidebar-2: #13283f;
+      --surface: rgba(255,255,255,0.94);
+      --line: rgba(16,37,59,0.10);
+      --text: #10253b;
+      --muted: #5f748c;
+      --accent: #12a594;
+      --accent-soft: rgba(18,165,148,0.14);
+      --accent-strong: #0b6f63;
+      --danger: #b91c1c;
+      --warning: #a16207;
+      --shadow: 0 18px 40px rgba(16, 37, 59, 0.08);
+      --radius: 22px;
+      --sidebar-width: 300px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(18,165,148,0.10), transparent 28%),
+        radial-gradient(circle at top right, rgba(59,130,246,0.08), transparent 24%),
+        linear-gradient(180deg, #f8fbfd 0%, var(--bg) 100%);
+    }
+
+    .app {
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: var(--sidebar-width);
+      padding: 1.2rem;
+      background: linear-gradient(180deg, var(--sidebar), var(--sidebar-2));
+      color: #e9f1fb;
+      box-shadow: 14px 0 36px rgba(10, 18, 32, 0.20);
+      overflow-y: auto;
+    }
+
+    .brand {
+      padding: 1rem;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 1rem;
+    }
+    .brand .eyebrow {
+      display: inline-flex;
+      margin: 0 0 0.75rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(18,165,148,0.18);
+      color: #d8fff8;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0.7rem 0 0;
+      color: #b8c7d9;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .nav-title {
+      margin: 0 0 0.8rem;
+      color: #9db0c6;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+
+    .sidebar-nav {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      color: #eef5ff;
+      font: inherit;
+      font-weight: 650;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+    }
+    .nav-btn:hover {
+      transform: translateX(3px);
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(18,165,148,0.35);
+    }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(18,165,148,0.22), rgba(255,255,255,0.08));
+      border-color: rgba(18,165,148,0.55);
+      box-shadow: inset 0 0 0 1px rgba(18,165,148,0.15);
+    }
+    .nav-btn span { color: #99adbf; font-size: 0.8rem; font-weight: 700; }
+
+    .sidebar-foot {
+      margin-top: 1rem;
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #b9c8d8;
+      font-size: 0.88rem;
+      line-height: 1.6;
+    }
+
+    .content {
+      margin-left: var(--sidebar-width);
+      padding: 1.6rem;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      gap: 1rem;
+    }
+    .crumb {
+      display: inline-flex;
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(18,165,148,0.12);
+      color: var(--accent-strong);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .page-shell {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 180ms ease;
+    }
+    .page.active { display: block; }
+
+    .card, .hero-card, .status-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    .hero-card, .status-card {
+      padding: 1.4rem;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      margin: 0 0 0.9rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 0.9rem;
+      font-size: clamp(2.2rem, 4vw, 3.8rem);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      max-width: 12ch;
+      color: #0e2640;
+    }
+    .lede {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.75;
+      max-width: 62ch;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+    }
+    .stat {
+      padding: 1rem;
+      border-radius: 18px;
+      background: #f8fbfd;
+      border: 1px solid rgba(16, 37, 59, 0.08);
+    }
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .stat strong {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 1.35rem;
+      color: var(--text);
+    }
+
+    .home-links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .home-card {
+      appearance: none;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffffff, #f8fbfd);
+      padding: 1rem;
+      box-shadow: 0 10px 24px rgba(16, 37, 59, 0.04);
+      cursor: pointer;
+      transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+    }
+    .home-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(18,165,148,0.28);
+      box-shadow: 0 16px 32px rgba(16, 37, 59, 0.08);
+    }
+    .home-card strong {
+      display: block;
+      margin-bottom: 0.45rem;
+      font-size: 1rem;
+      color: #0e2640;
+    }
+    .home-card span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      padding: 1.2rem;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .back-btn, .action, .ghost {
+      border-radius: 14px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, background 150ms ease;
+    }
+
+    .back-btn, .action {
+      background: linear-gradient(135deg, #0f766e, #155e75);
+      color: #fff;
+    }
+    .back-btn {
+      padding: 0.55rem 0.8rem;
+      font-size: 0.82rem;
+      border-radius: 999px;
+      width: auto;
+      min-width: 0;
+      white-space: nowrap;
+      box-shadow: none;
+    }
+    .action:hover, .back-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(21, 94, 117, 0.18);
+    }
+    .ghost {
+      background: #fff;
+      border-color: rgba(16, 37, 59, 0.10);
+      color: var(--text);
+    }
+    .ghost.warning { color: var(--warning); }
+    .ghost.danger { color: var(--danger); }
+
+    .stack { display: grid; gap: 0.8rem; }
+    .stack.compact { margin-bottom: 0.8rem; }
+    input, textarea, select, button {
+      width: 100%;
+      border-radius: 14px;
+    }
+    input, textarea, select {
+      border: 1px solid rgba(16, 37, 59, 0.12);
+      padding: 0.9rem 1rem;
+      font: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(18,165,148,0.5);
+      box-shadow: 0 0 0 4px rgba(18,165,148,0.08);
+    }
+    textarea { min-height: 6rem; resize: vertical; }
+
+    .code-box, .result-box, .list-box, .chain-view {
+      min-height: 5rem;
+      max-height: 26rem;
+      overflow: auto;
+      padding: 1rem;
+      border-radius: 16px;
+      border: 1px solid rgba(16, 37, 59, 0.08);
+      background: #f8fbfd;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .block {
+      padding: 1rem;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid rgba(16, 37, 59, 0.08);
+    }
+    .block + .block { margin-top: 1rem; }
+    .block small { color: var(--muted); }
+
+    .subtle {
+      color: var(--muted);
+      margin: 0 0 1rem;
+      line-height: 1.6;
+    }
+
+    .hint {
+      margin-top: -0.25rem;
+      color: #61758b;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .hint code {
+      padding: 0.12rem 0.35rem;
+      border-radius: 8px;
+      background: rgba(16, 37, 59, 0.08);
+      color: var(--text);
+    }
+    .participant-picker {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .muted-title {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.03em;
+      color: #0e2640;
+    }
+
+    .page.active .card,
+    .page.active .hero-card,
+    .page.active .status-card {
+      animation: fadeIn 180ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1100px) {
+      .sidebar {
+        position: relative;
+        width: auto;
+        height: auto;
+        inset: auto;
+      }
+      .content {
+        margin-left: 0;
+      }
+      .hero, .home-links, .stat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .content { padding: 1rem; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="eyebrow">Academic Certificate</div>
+        <h1>Verification System</h1>
+        <p>Use the left menu to switch between the home overview and each dedicated module.</p>
+      </div>
+
+      <div class="nav-title">Navigation</div>
+      <nav class="sidebar-nav" aria-label="Sidebar navigation">
+        <button type="button" class="nav-btn active" data-view="home"><strong>Home</strong><span>Overview</span></button>
+        <button type="button" class="nav-btn" data-view="participant"><strong>Participant</strong><span>Keys</span></button>
+        <button type="button" class="nav-btn" data-view="node"><strong>Node</strong><span>Register</span></button>
+        <button type="button" class="nav-btn" data-view="certificate"><strong>Certificate</strong><span>Issue</span></button>
+        <button type="button" class="nav-btn" data-view="mine"><strong>Mining</strong><span>PoW</span></button>
+        <button type="button" class="nav-btn" data-view="security"><strong>Security</strong><span>Consensus</span></button>
+        <button type="button" class="nav-btn" data-view="pending"><strong>Pending</strong><span>Mempool</span></button>
+        <button type="button" class="nav-btn" data-view="metrics"><strong>Metrics</strong><span>Performance</span></button>
+        <button type="button" class="nav-btn" data-view="explorer"><strong>Explorer</strong><span>Chain</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        Sidebar layout is fixed. If a module is open, the browser hash changes and the page switches cleanly.
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <div class="crumb" id="breadcrumb">Home</div>
+      </div>
+
+      <div class="page-shell">
+        <section id="home" class="page active">
+          <div class="hero">
+            <div class="hero-card">
+              <div class="eyebrow">Blockchain-Based Academic Certificate Verification</div>
+              <h1>Academic Certificate Verification System</h1>
+              <p class="lede">
+                Securely issue, validate, and inspect academic certificates through a dedicated blockchain dashboard with separate screens for each workflow.
+              </p>
+            </div>
+            <div class="status-card">
+              <h2 style="margin-bottom:0.9rem;">Node Status</h2>
+              <div id="statusGrid" class="stat-grid"></div>
+            </div>
+          </div>
+
+          <div class="home-links">
+            <button type="button" class="home-card" data-go="participant"><strong>Participant Keys</strong><span>Generate public and private keys for issuers and verifiers.</span></button>
+            <button type="button" class="home-card" data-go="certificate"><strong>Issue Certificate</strong><span>Create and sign certificate transactions.</span></button>
+            <button type="button" class="home-card" data-go="explorer"><strong>Blockchain Explorer</strong><span>Inspect blocks, hashes, and transaction history.</span></button>
+            <button type="button" class="home-card" data-go="mine"><strong>Mining</strong><span>Mine proof-of-work blocks and broadcast them across nodes.</span></button>
+            <button type="button" class="home-card" data-go="security"><strong>Consensus & Attack</strong><span>Resolve conflicts and run tamper or attack simulations.</span></button>
+            <button type="button" class="home-card" data-go="metrics"><strong>Performance Analysis</strong><span>Review block creation time, throughput, and delay stats.</span></button>
+          </div>
+        </section>
+
+        <section id="participant" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Participant</div>
+                <h2 class="muted-title">Generate Keys</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Create a participant record and generate public/private RSA keys for signing certificates.</p>
+            <form id="participantForm" class="stack">
+              <input name="participant_id" placeholder="Participant ID" required>
+              <input name="name" placeholder="Display name" required>
+              <select name="role">
+                <option value="institution">Institution</option>
+                <option value="employer">Employer</option>
+                <option value="student">Student</option>
+                <option value="auditor">Auditor</option>
+              </select>
+              <button class="action" type="submit">Generate Keys</button>
+            </form>
+            <div id="participantOutput" class="code-box" style="margin-top:1rem;"></div>
+          </div>
+        </section>
+
+        <section id="node" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Network</div>
+                <h2 class="muted-title">Register Peer Node</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Register another blockchain node so broadcasts and consensus resolution can work across the network.</p>
+            <form id="nodeForm" class="stack">
+              <input name="node" placeholder="http://127.0.0.1:5001" required>
+              <button class="action" type="submit">Register Node</button>
+            </form>
+            <div id="nodeOutput" class="result-box" style="margin-top:1rem;"></div>
+          </div>
+        </section>
+
+        <section id="certificate" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Transaction</div>
+                <h2 class="muted-title">Issue Signed Certificate</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Create the certificate payload, sign it with the sender's private key, and submit it to the pending pool.</p>
+            <form id="certificateForm" class="stack">
+              <input name="student_name" placeholder="Student name" required>
+              <input name="student_id" placeholder="Student ID" required>
+              <input name="degree" placeholder="Degree" required>
+              <input name="year" placeholder="Year" required>
+              <input name="institution_id" placeholder="Institution ID" required>
+              <input name="sender_id" placeholder="Sender participant ID" required>
+              <div class="participant-picker">
+                <select id="certificateParticipantSelect">
+                  <option value="">Load saved participant</option>
+                </select>
+                <button type="button" class="ghost" id="loadParticipantBtn">Load Participant</button>
+              </div>
+              <textarea name="sender_public_key" placeholder="Sender public key (PEM)" required></textarea>
+              <textarea name="private_key" placeholder="Sender private key (PEM)" required></textarea>
+              <div class="hint">Pick a saved institution to auto-fill the sender ID and keys. You can also paste PEM directly, including JSON-style <code>\n</code> text.</div>
+              <button class="action" type="submit">Sign and Submit</button>
+            </form>
+            <div id="certificateOutput" class="result-box" style="margin-top:1rem;"></div>
+          </div>
+        </section>
+
+        <section id="mine" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Mining</div>
+                <h2 class="muted-title">Proof-of-Work Mining</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Mine pending certificate transactions into a block and broadcast the result to registered peers.</p>
+            <form id="mineForm" class="stack">
+              <input name="miner_id" placeholder="Miner ID" value="node-miner" required>
+              <button class="action" type="submit">Mine Block</button>
+            </form>
+            <div id="securityOutput" class="result-box" style="margin-top:1rem;"></div>
+          </div>
+        </section>
+
+        <section id="security" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Security</div>
+                <h2 class="muted-title">Consensus and Attack Simulation</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Resolve chains, reject invalid blocks, tamper with an existing block, or simulate a 51 percent attack concept.</p>
+            <div class="stat-grid" style="margin-bottom:1rem;">
+              <button id="resolveBtn" class="ghost" type="button">Resolve Consensus</button>
+              <button id="invalidBtn" class="ghost" type="button">Reject Invalid Block</button>
+            </div>
+            <form id="tamperForm" class="stack compact">
+              <input name="index" type="number" min="1" placeholder="Block index to tamper" required>
+              <button class="ghost danger" type="submit">Tamper Block</button>
+            </form>
+            <form id="attackForm" class="stack compact">
+              <input name="sender_id" placeholder="Malicious sender ID" required>
+              <textarea name="private_key" placeholder="Malicious sender private key" required></textarea>
+              <input name="block_count" type="number" min="1" value="2" required>
+              <button class="ghost warning" type="submit">Run 51% Attack Concept</button>
+            </form>
+            <div id="securityOutputDetail" class="result-box" style="margin-top:1rem;"></div>
+          </div>
+        </section>
+
+        <section id="pending" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Mempool</div>
+                <h2 class="muted-title">Pending Transactions</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Pending certificate transactions waiting to be mined into the chain.</p>
+            <div id="pendingList" class="list-box"></div>
+          </div>
+        </section>
+
+        <section id="metrics" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Performance</div>
+                <h2 class="muted-title">Performance Analysis</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Track block creation time, network delay, throughput, and scalability indicators.</p>
+            <div id="metricsGrid" class="stat-grid"></div>
+          </div>
+        </section>
+
+        <section id="explorer" class="page">
+          <div class="card">
+            <div class="panel-head">
+              <div>
+                <div class="eyebrow">Explorer</div>
+                <h2 class="muted-title">Blockchain Explorer</h2>
+              </div>
+              <button type="button" class="back-btn" data-back>Back to Home</button>
+            </div>
+            <p class="subtle">Inspect the longest valid chain and review block hashes, nonce values, and transaction contents.</p>
+            <div id="chainView" class="chain-view"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const navButtons = Array.from(document.querySelectorAll('.nav-btn'));
+    const breadcrumb = document.getElementById('breadcrumb');
+    const statusGrid = document.getElementById('statusGrid');
+    const participantOutput = document.getElementById('participantOutput');
+    const nodeOutput = document.getElementById('nodeOutput');
+    const certificateOutput = document.getElementById('certificateOutput');
+    const certificateParticipantSelect = document.getElementById('certificateParticipantSelect');
+    const loadParticipantBtn = document.getElementById('loadParticipantBtn');
+    const securityOutput = document.getElementById('securityOutput');
+    const securityOutputDetail = document.getElementById('securityOutputDetail');
+    const pendingList = document.getElementById('pendingList');
+    const metricsGrid = document.getElementById('metricsGrid');
+    const chainView = document.getElementById('chainView');
+
+    const pretty = (data) => JSON.stringify(data, null, 2);
+    let participantCache = [];
+
+    function normalizePemInput(value) {
+      if (typeof value !== 'string') return value;
+      const trimmed = value.trim();
+      const unquoted = trimmed.startsWith('"') && trimmed.endsWith('"')
+        ? trimmed.slice(1, -1)
+        : trimmed;
+      return unquoted.replace(/\\n/g, '\n');
+    }
+
+    function attachPemNormalization(form) {
+      ['sender_public_key', 'private_key'].forEach((fieldName) => {
+        const field = form.querySelector(`[name="${fieldName}"]`);
+        if (!field) return;
+        field.addEventListener('blur', () => {
+          field.value = normalizePemInput(field.value);
+        });
+        field.addEventListener('paste', () => {
+          queueMicrotask(() => {
+            field.value = normalizePemInput(field.value);
+          });
+        });
+      });
+    }
+
+    function populateParticipantSelect(participants) {
+      participantCache = Array.isArray(participants) ? participants : [];
+      if (!certificateParticipantSelect) return;
+      const current = certificateParticipantSelect.value;
+      certificateParticipantSelect.innerHTML = '<option value="">Load saved participant</option>' + participantCache.map((participant) => {
+        return `<option value="${participant.participant_id}">${participant.participant_id} (${participant.role})</option>`;
+      }).join('');
+      if (current && participantCache.some((participant) => participant.participant_id === current)) {
+        certificateParticipantSelect.value = current;
+      }
+    }
+
+    function loadParticipantIntoCertificate(participantId) {
+      const participant = participantCache.find((item) => item.participant_id === participantId);
+      if (!participant) {
+        certificateOutput.textContent = pretty({ error: 'Saved participant not found' });
+        return;
+      }
+      const form = document.getElementById('certificateForm');
+      form.elements.sender_id.value = participant.participant_id;
+      form.elements.institution_id.value = participant.participant_id;
+      form.elements.sender_public_key.value = normalizePemInput(participant.public_key || '');
+      form.elements.private_key.value = normalizePemInput(participant.private_key || '');
+      certificateOutput.textContent = pretty({ message: `Loaded participant ${participant.participant_id}` });
+    }
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+      });
+
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        data = { message: await response.text() };
+      }
+
+      if (!response.ok) {
+        const message = data?.message || data?.detail || 'Request failed';
+        throw new Error(message);
+      }
+
+      return data;
+    }
+
+    function renderCards(target, entries) {
+      target.innerHTML = entries.map(([label, value]) => `
+        <div class="stat">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderChain(chain) {
+      if (!chain || !chain.length) {
+        chainView.textContent = 'No blocks available.';
+        return;
+      }
+      chainView.innerHTML = chain.map((block) => `
+        <div class="block">
+          <div><strong>Block #${block.index}</strong></div>
+          <small>Miner: ${block.miner_id} | Nonce: ${block.nonce} | Hash: ${block.hash}</small>
+          <div><small>Previous: ${block.previous_hash}</small></div>
+          <div><small>Transactions: ${(block.transactions || []).length} | Mining time: ${block.mining_time || 0}s</small></div>
+        </div>
+      `).join('');
+    }
+
+    function showPage(viewName) {
+      if (!pages.some((page) => page.id === viewName)) viewName = 'home';
+      if (location.hash !== `#${viewName}`) history.pushState({ view: viewName }, '', `#${viewName}`);
+      pages.forEach((page) => page.classList.toggle('active', page.id === viewName));
+      navButtons.forEach((button) => button.classList.toggle('active', button.dataset.view === viewName));
+      breadcrumb.textContent = viewName === 'home' ? 'Home' : document.querySelector(`[data-view="${viewName}"]`)?.textContent || 'Home';
+    }
+
+    function syncFromLocation() {
+      const viewName = location.hash.replace('#', '') || 'home';
+      pages.forEach((page) => page.classList.toggle('active', page.id === viewName));
+      navButtons.forEach((button) => button.classList.toggle('active', button.dataset.view === viewName));
+      breadcrumb.textContent = viewName === 'home' ? 'Home' : document.querySelector(`[data-view="${viewName}"]`)?.textContent || 'Home';
+    }
+
+    async function refresh() {
+      const [status, pending, chain, metrics, participants] = await Promise.all([
+        api('/status'),
+        api('/transactions/pending'),
+        api('/chain/full'),
+        api('/metrics'),
+        api('/participants')
+      ]);
+
+      renderCards(statusGrid, [
+        ['Node ID', status.node_id],
+        ['Difficulty', status.difficulty],
+        ['Chain Length', status.chain_length],
+        ['Pending Tx', status.pending_transactions],
+      ]);
+
+      renderCards(metricsGrid, [
+        ['Avg Block Time', `${metrics.average_block_creation_time}s`],
+        ['Avg Delay', `${metrics.average_network_delay_ms}ms`],
+        ['Avg Throughput', metrics.average_throughput],
+        ['Nodes', metrics.node_count],
+        ['Rejected Blocks', metrics.invalid_block_rejections],
+        ['Consensus Runs', metrics.consensus_events],
+      ]);
+
+      pendingList.textContent = pending.pending_transactions.length
+        ? pretty(pending.pending_transactions)
+        : 'No pending certificate transactions.';
+      renderChain(chain.chain);
+      populateParticipantSelect(participants.participants || []);
+    }
+
+    navButtons.forEach((button) => button.addEventListener('click', () => showPage(button.dataset.view)));
+    document.querySelectorAll('[data-go]').forEach((button) => button.addEventListener('click', () => showPage(button.dataset.go)));
+    document.querySelectorAll('[data-back]').forEach((button) => button.addEventListener('click', () => showPage('home')));
+
+    window.addEventListener('hashchange', syncFromLocation);
+
+    const certificateForm = document.getElementById('certificateForm');
+    attachPemNormalization(certificateForm);
+
+    loadParticipantBtn?.addEventListener('click', () => {
+      if (!certificateParticipantSelect.value) {
+        certificateOutput.textContent = pretty({ error: 'Choose a saved participant first' });
+        return;
+      }
+      loadParticipantIntoCertificate(certificateParticipantSelect.value);
+    });
+
+    certificateParticipantSelect?.addEventListener('change', () => {
+      if (certificateParticipantSelect.value) {
+        loadParticipantIntoCertificate(certificateParticipantSelect.value);
+      }
+    });
+
+    document.getElementById('participantForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.target).entries());
+      const data = await api('/participants/create', { method: 'POST', body: JSON.stringify(payload) });
+      participantOutput.textContent = pretty(data);
+      await refresh();
+    });
+
+    document.getElementById('nodeForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.target).entries());
+      const data = await api('/nodes/register', { method: 'POST', body: JSON.stringify(payload) });
+      nodeOutput.textContent = pretty(data);
+      await refresh();
+    });
+
+    certificateForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      certificateOutput.textContent = 'Submitting certificate...';
+
+      try {
+        const values = Object.fromEntries(new FormData(event.target).entries());
+        const unsignedTx = {
+          student_name: values.student_name,
+          student_id: values.student_id,
+          degree: values.degree,
+          year: values.year,
+          institution_id: values.institution_id,
+          sender_id: values.sender_id,
+          sender_public_key: normalizePemInput(values.sender_public_key),
+          issued_at: Date.now() / 1000,
+          metadata: {}
+        };
+
+        const signed = await api('/transactions/sign', {
+          method: 'POST',
+          body: JSON.stringify({ transaction: unsignedTx, private_key: normalizePemInput(values.private_key) })
+        });
+
+        const tx = { ...signed.transaction, signature: signed.signature };
+        const result = await api('/transactions/certificate', { method: 'POST', body: JSON.stringify(tx) });
+        certificateOutput.textContent = pretty(result);
+        await refresh();
+      } catch (error) {
+        certificateOutput.textContent = pretty({ error: error.message || 'Certificate submit failed' });
+      }
+    });
+
+    document.getElementById('mineForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.target).entries());
+      const data = await api('/mine', { method: 'POST', body: JSON.stringify(payload) });
+      securityOutput.textContent = pretty(data);
+      await refresh();
+    });
+
+    document.getElementById('resolveBtn').addEventListener('click', async () => {
+      const data = await api('/consensus/resolve', { method: 'POST', body: JSON.stringify({}) });
+      securityOutputDetail.textContent = pretty(data);
+      await refresh();
+    });
+
+    document.getElementById('invalidBtn').addEventListener('click', async () => {
+      const data = await api('/simulate/invalid-block', { method: 'POST', body: JSON.stringify({}) });
+      securityOutputDetail.textContent = pretty(data);
+      await refresh();
+    });
+
+    document.getElementById('tamperForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.target).entries());
+      payload.index = Number(payload.index);
+      const data = await api('/simulate/tamper', { method: 'POST', body: JSON.stringify(payload) });
+      securityOutputDetail.textContent = pretty(data);
+      await refresh();
+    });
+
+    document.getElementById('attackForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(event.target).entries());
+      payload.block_count = Number(payload.block_count);
+      const data = await api('/simulate/attack51', { method: 'POST', body: JSON.stringify(payload) });
+      securityOutputDetail.textContent = pretty(data);
+      await refresh();
+    });
+
+    syncFromLocation();
+    refresh().catch((error) => {
+      chainView.textContent = pretty(error);
+    });
+  </script>
+</body>
+</html>
+
+
+

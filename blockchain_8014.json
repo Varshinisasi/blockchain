@@ -1,0 +1,39 @@
+[
+  {
+    "index": 1,
+    "timestamp": 0,
+    "transactions": [],
+    "previous_hash": "0",
+    "nonce": 0,
+    "miner_id": "genesis",
+    "difficulty": 4,
+    "hash": "c847d363ca046c09f0fe29ecd59eac9e290facb92b869c6db815fdc7a41b2f3f"
+  },
+  {
+    "index": 2,
+    "timestamp": 1774372578.2136362,
+    "transactions": [
+      {
+        "student_name": "Alice",
+        "student_id": "S1",
+        "degree": "B.Tech",
+        "year": "2025",
+        "institution_id": "uni1",
+        "sender_id": "uni1",
+        "sender_public_key": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzZhDvhBh4sBJMrkqlscU\nONoNVdOV/2PEqhgJxZiec/zBEMJGrLSRpGuqEueeFAxfx1Pd5swQ2bcHV8KWJ5nQ\nskStzyfS5I5QLlYgGDuxIF6riaJIsMtB1cEb5MhMDlmcE+V6qnnn4GqcxFqE/dCb\nHRAln/ijcSZtWw7nnZ92BpiGBqAbqFiM2vrTVx0weBbeA8x0yUtUJ8iuYArcikZm\n3ybNKbl9TCGycYiV9lPs/muCW1ddgfEGiyhH3tkdXzN4Oh0KEs6fTF1x+oa6oWpt\nRHJcXEXfWmu+5G/IiX33A3iFcQSdU9IyEMjqyhkliGvBMjVIrVHzX0fLRGsx/cHS\nRQIDAQAB\n-----END PUBLIC KEY-----\n",
+        "signature": "NMhYVdSXVzV4jq1hIoYikpaWhGxHCkNEr28OhxYzULJTFGCOhbODgLzfBdhRLSo5wj5Sk5I+Wb7tBiDtSLhVdk+NxJzjojB1guniV5u1uNIJ5WzqU3/E9UnA7aBNg16Ce3tsrNWwh9q+6fF3gNZu3miIqu9Qgjf42AwjH0KVh3hrpTJRY8qFw9ktx0AYaxnNqXHaKF0et0vagPUeecPiCi10cDxrjpL5EyCy9wapVPGiqK6wF3HuMHljWs/FB5avETwNtBCJ6DPiiV11jPK2i0EWdbe0M38gDaGqIZTy3fDE8+KmM4Ov6JObHBZWYOuU2EWHY+Dx2Yynfnmdn4oM+A==",
+        "issued_at": 1774372577.0,
+        "metadata": {},
+        "certificate_hash": "8daa39cf540f4260f41eac6182341703f53787582c722d24686407cbbf468441",
+        "tx_id": "12c87c4e3424cff6",
+        "created_at": 1774372578.210646
+      }
+    ],
+    "previous_hash": "c847d363ca046c09f0fe29ecd59eac9e290facb92b869c6db815fdc7a41b2f3f",
+    "nonce": 86851,
+    "miner_id": "miner-a",
+    "difficulty": 4,
+    "hash": "00003023c2f01efbf7aeeff5e255f7652ae065a117f7902b8cfae322434d57fc",
+    "mining_time": 3.8489646911621094
+  }
+]
